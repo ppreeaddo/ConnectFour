@@ -9,6 +9,5 @@ package model;
  */
 public enum Disc {
     EMPTY,
-    PLAYER_ONE,
-    PLAYER_TWO
+    PLAYER_ONE, PLAYER_TWO
 }
