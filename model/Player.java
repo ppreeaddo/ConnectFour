@@ -17,23 +17,26 @@ public class Player {
      * @param computer true if the computer picks this player's columns, false if a human clicks
      */
     public Player(String name, Disc disc, boolean computer) {
-        // TODO: Complete the constructor. Assign the parameters to the class attributes accordingly
-
+       this.name = name;
+       this.disc = disc;
+       this.computer = computer;
 
     }
 
-    // TODO: Write a public getter (getName()) that returns the Player's name class attribute (String)
+public String getName(){
+    return name;
+}
 
-
-    // TODO: Write a public getter (getDisc()) that returns the Player's disc class attribute (Disc)
-
+public Disc getDisc(){
+    return disc;
+}
 
     /**
      * The turn loop in the UI calls this after switching players. If it returns true, the UI
      * asks ComputerStrategy for a column instead of waiting for a mouse click.
      * returns true if the computer controls this player
      */
-    // TODO: Write the public getter (isComputer) for the computer class attribute (boolean)
-
-    
+public boolean isComputer(){
+    return computer;
+}
 }
