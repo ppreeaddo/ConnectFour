@@ -35,18 +35,17 @@ public class ComputerStrategy {
         ArrayList<Integer> legalColumns = new ArrayList<>();
         
         for (int col = 0; col < Board.COLS; col++) {
-            // TODO: Write a conditional such that if the column is not full, col is added to legalColumns (use legalColumns.add())
-            //       You should use the isColumnFull method from the Board class for this step
+            if (!board.isColumnFull(col)){
+                legalColumns.add(col);
+            }
 
         }
 
-        // Step 2: with no legal column there is nothing to choose.
         if (legalColumns.isEmpty()) {
-            // TODO: Throw an IllegalStateException with a message like: "The board is full"
+            throw new IllegalStateException("The board is full");
 
         }
 
-        // Step 3: the random number is a POSITION in the list, not the column itself.
         int index = rng.nextInt(legalColumns.size());
 
         // Returns the legalColumn at that random index
