@@ -160,6 +160,8 @@ public class ModelTest {
                 ok = false;
             }
         }
+
+        
         check("computer never picks a full column", ok);
     }
 }
