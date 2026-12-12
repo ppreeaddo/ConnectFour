@@ -16,6 +16,8 @@ public class Board {
 
     private final IntegerProperty moves = new SimpleIntegerProperty(0);
 
+    private final List<int[]> moveHistory = new ArrayList<>();
+
     private boolean gameOver;
 
     public Board() {
@@ -23,7 +25,6 @@ public class Board {
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
                 grid[r][c] = Disc.EMPTY;
-
             }
         }
     }
@@ -66,6 +67,8 @@ public class Board {
             }
         }
 
+        moveHistory.add(new int[] { landingRow, col });
+
         moves.set(moves.get() + 1);
 
         if (!findWinningCells().isEmpty() || isFull()) {
@@ -76,11 +79,32 @@ public class Board {
     }
 
     /**
-     * Finds one winning set of four connected discs.
-     *
-     * @return a list of the four winning cell coordinates, or an empty list if no
-     *         winning set exists
+     * Removes the most recent played disc.
+     * Updates the move counter and the gameOver status accordingly.
+     * @return true if the disc was removed, otherwise false if there are no more moves to undo.
      */
+        public boolean undoLastMove() {
+            if (moveHistory.isEmpty()) {
+                return false;
+            }
+        
+            int lastIndex = moveHistory.size() - 1;
+            int[] lastMove = moveHistory.remove(lastIndex);
+
+            int row = lastMove[0];
+            int col = lastMove[1];
+
+            grid [row][col] = Disc.EMPTY;
+            moves.set(moves.get() - 1);
+            gameOver = false;
+
+            return true;
+        }
+    
+    
+    
+    
+    
     public List<int[]> findWinningCells() {
         List<int[]> winningCells = new ArrayList<>();
 
@@ -120,6 +144,28 @@ public class Board {
         }
 
         return count;
+    }
+
+    public boolean wouldWin(int col, Disc disc) {
+        if (col < 0 || col >= COLS || disc == null || disc == Disc.EMPTY || gameOver || isColumnFull(col)) {
+            return false;
+        }
+
+        int row = ROWS - 1;
+
+        while (row >= 0 && grid[row][col] != Disc.EMPTY) {
+            row--;
+
+        }
+
+        grid[row][col] = disc;
+
+        try {
+            return !findWinningCells().isEmpty();
+        } finally {
+            grid[row][col] = Disc.EMPTY;
+
+        }
     }
 
     public boolean isFull() {

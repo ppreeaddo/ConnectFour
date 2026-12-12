@@ -23,9 +23,9 @@ public class ComputerStrategy {
     }
 
     /**
-     * Picks a random column that still has room.
-     *
-     * board is passed in. It is the current board of the game (only read, never changed)
+     * Chooses a column for the computer to play.
+     * Next it checks for a winning move, if there is none then it blocks the player from winning.
+     * Otherwise, it chooses a random column from the list of legal columns.
      * 
      * The method returns a column number from 0 to Board.COLS - 1 that is not full
      * and throws IllegalStateException if every column is full
@@ -45,7 +45,19 @@ public class ComputerStrategy {
             throw new IllegalStateException("The board is full");
 
         }
+        
+        for (int col: legalColumns) {
+            if (board.wouldWin(col, Disc.PLAYER_TWO)) {
+                return col;
+            }
+        }
 
+        for (int col: legalColumns) {
+            if (board.wouldWin(col, Disc.PLAYER_ONE)) {
+                return col;
+            }
+        }
+    
         int index = rng.nextInt(legalColumns.size());
 
         // Returns the legalColumn at that random index
