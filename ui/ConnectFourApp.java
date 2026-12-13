@@ -1,10 +1,10 @@
 package ui;
 
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
-import javafx.util.Duration;
 import java.util.Optional;
 import java.util.Random;
+import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -18,27 +18,31 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
-import javafx.scene.control.TextInputDialog;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import model.BestScore;
 import model.Board;
 import model.ComputerStrategy;
 import model.Disc;
 import model.Player;
-
 public class ConnectFourApp extends Application {
 
     private final GridPane grid = new GridPane();
     private final Label titleLabel = new Label();
     private final Label movesLabel = new Label();
     private final Label statusLabel = new Label();
+    private final Label winTallyLabel = new Label("Player 1: 0 | Player 2: 0");
+    private int playerOneWins = 0;
+    private int playerTwoWins = 0;
     private final ColorPicker colorOne = new ColorPicker();
     private final ColorPicker colorTwo = new ColorPicker();
     private final ToggleGroup modeGroup = new ToggleGroup();
@@ -61,6 +65,7 @@ public class ConnectFourApp extends Application {
     @Override
     public void start(Stage stage) {
         BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color: #0F172A;"  + "-fx-font-family: 'Segoe UI';");
         root.setPadding(new Insets(10));
         root.setTop(buildStatusBar());
         root.setRight(buildSettingsPanel());
@@ -71,11 +76,47 @@ public class ConnectFourApp extends Application {
         grid.setVgap(4); // vertical gap between cells
         grid.setPadding(new Insets(10));
         grid.setAlignment(Pos.CENTER); // keep the board in the middle of the blue area
-        grid.setStyle("-fx-background-color: royalblue;");
+        grid.setStyle("-fx-background-color: #253858;" +"-fx-background-radius: 22;" +"-fx-effect: dropshadow(gaussian, black, 20, 0.2, 0, 5);");
         BorderPane.setMargin(grid, new Insets(10));
 
         newGame(); // creates the first board
         Scene scene = new Scene(root, 860, 640);
+        root.lookupAll(".button").forEach(button ->{
+            button.setStyle("-fx-background-color: #334155;" +"-fx-text-fill: white;" 
+            +"-fx-background-radius: 10;" +"-fx-padding: 10 20;" +"-fx-font-weight: bold;" +"-fx-cursor: hand;");
+
+        });
+        root.lookupAll(".radio-button").forEach(radioButton -> {
+            radioButton.setStyle("-fx-text-fill: white;" );
+        });
+        scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            switch (event.getCode()) {
+                case DIGIT1:
+                    handleColumnClick(0);
+                    break;
+                case DIGIT2:
+                    handleColumnClick(1);
+                    break;
+                case DIGIT3:
+                    handleColumnClick(2);
+                    break;
+                case DIGIT4:
+                    handleColumnClick(3);
+                    break;
+                case DIGIT5:
+                    handleColumnClick(4);
+                    break;
+                case DIGIT6:
+                    handleColumnClick(5);
+                    break;
+                case DIGIT7:
+
+                    handleColumnClick(6);
+                    break;
+                default: return;
+            }
+            event.consume();
+        });
         stage.setScene(scene);
         stage.setTitle("Connect Four");
 
@@ -84,7 +125,13 @@ public class ConnectFourApp extends Application {
 
     private VBox buildStatusBar() {
         titleLabel.setFont(Font.font(24));
-        VBox bar = new VBox(8, titleLabel, movesLabel, statusLabel);
+        titleLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+        movesLabel.setStyle("-fx-text-fill: #94A3B8;");
+        winTallyLabel.setStyle(  "-fx-background-color: #1E293B;" +"-fx-text-fill: white;" +
+         "-fx-padding: 12;"+"-fx-background-radius: 10;" +"-fx-font-size: 16px;" +"-fx-font-weight: bold;");
+
+
+        VBox bar = new VBox(8, titleLabel, movesLabel, statusLabel, winTallyLabel);
         bar.setPadding(new Insets(0, 0, 10, 0));
 
         return bar;
@@ -247,6 +294,15 @@ public class ConnectFourApp extends Application {
             showMessage("There are no moves to undo.");
             return;
         }
+        if (!board.findWinningCells().isEmpty()) {
+            if (current == playerOne) {
+                playerOneWins--;
+            } else {
+                playerTwoWins--;
+            }
+            updateWinTally();
+            
+        }
 
         if (vsComputer.isSelected()) {
             board.undoLastMove();
@@ -316,7 +372,15 @@ public class ConnectFourApp extends Application {
             animating = false;
             playColumn(col);
             if (!board.isGameOver() && current.isComputer()) {
-                animateDisc(computer.chooseColumn(board));
+                animating = true;
+                statusLabel.setText("Computer is thinking...");
+
+                PauseTransition pause = new PauseTransition(Duration.millis(500));
+                pause.setOnFinished(e -> {
+                    animating = false;
+                    animateDisc(computer.chooseColumn(board));
+                });
+                pause.play();
             }
         });
         timeline.play();
@@ -335,6 +399,12 @@ public class ConnectFourApp extends Application {
         }
         refresh();
         if (won) {
+            if (current == playerOne) {
+                playerOneWins++;
+            } else {
+                playerTwoWins++;
+            }
+            updateWinTally();
             Platform.runLater(() -> announceWin());
             System.out.println("WIN DETECTED: " + current.getName());
         } else if (board.isGameOver()) {
@@ -342,7 +412,9 @@ public class ConnectFourApp extends Application {
         }
 
     }
-
+private void updateWinTally() {
+        winTallyLabel.setText("Player 1: " + playerOneWins + " | Player 2: " + playerTwoWins);
+    }
     private void announceWin() {
         if (current.isComputer()) {
             String name = current.getName();
